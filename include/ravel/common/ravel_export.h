@@ -5,9 +5,11 @@
 #ifndef RAVEL_EXPORT_H
 #define RAVEL_EXPORT_H
 #ifdef WIN32
-    #define  RAVEL_EXPORTS __declspec(dllexport)
+    #define  RAVEL_API __declspec(dllexport)
+    #define  RAVEL_C_API extern "C" RAVEL_API
 #else
-    #define  RAVEL_EXPORTS
+    #define  RAVEL_API
+    #define  RAVEL_C_API
 #endif
 
 #endif //RAVEL_EXPORT_H
