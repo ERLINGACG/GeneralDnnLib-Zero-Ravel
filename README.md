@@ -1,5 +1,7 @@
 # GeneralDnnLib-Zero-Ravel
 
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+
 通用深度学习库 *Ravel* 版本。
 
 `Zero` 是原作者年轻时从零起步的库；`Ravel`（拆线、重新编织）是在当下水平下，以现代 C++（C++23 / RAII / 分层配置）重织的成熟版本。当前聚焦 **TensorRT 推理** 后端，目标逐步扩展。
@@ -202,6 +204,13 @@ ctx.getTensorBuffer("output0");               // 直接访问 GPU buffer
 - [x] M1: 重构为 runtime/engine/ctx 三层 + C API 门面
 - [ ] M2: LLM 会话层（KV cache、prefill/decode 双 profile、流式输出）
 - [ ] M3: 多后端抽象（ONNX Runtime / llama.cpp 接入）
+
+## License
+
+本项目采用 **Apache License 2.0** 开源许可，详见 [LICENSE](LICENSE)。
+
+第三方组件说明：本项目链接了 **NVIDIA TensorRT** 与 **NVIDIA CUDA**，
+二者版权归 NVIDIA 所有，使用与分发需遵守 NVIDIA 各自的许可条款。
 
 ## 相关文档
 
