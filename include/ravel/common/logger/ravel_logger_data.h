@@ -9,6 +9,15 @@
 
 namespace ravel::logger
 {
+
+    enum class log_level : std::uint8_t {
+        l_debug = 0,
+        l_info,
+        l_warn,
+        l_error
+    };
+
+
     struct krLInfo {
         std::string level = "INFO ";
         std::string color = "\033[32m";
@@ -37,5 +46,7 @@ namespace ravel::logger
         std::string time_str;
         std::string body;
     };
+
+
 }
 #endif //RAVEL_LOGGER_DATA_H

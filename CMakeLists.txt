@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 4.0)
 project(GeneralDnnLib_Zero_Ravel)
 
 set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(BUILD_TO_TEST OFF CACHE BOOL "Build the test")
 if(MSVC)
     enable_language(CUDA)
@@ -17,14 +18,27 @@ endif()
 
 
 
-set(BUILD_TO_TEST ON CACHE BOOL "Build the test")       # TODO: 待完善测试
-set(BUILD_TO_TRT  ON CACHE BOOL "Build the trt core")
+option(BUILD_TO_TEST "Build the test"      OFF)   # 只写一次，用户随时 -D 覆盖
+option(BUILD_TO_TRT  "Build the trt core"  ON)
+option(ENABLE_CUDA   "Enable the cuda"     ON)
+
+option(RAVEL_CUDA_MONOLITHIC "compile cuda sources into dependent targets" ON)
 
 IF (WIN32)
     set(DELAY_LOAD_LIB OFF CACHE BOOL "Delay load the lib")
 ENDIF ()
 
 set(THIS_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+IF (ENABLE_CUDA OR BUILD_TO_TRT)
+
+    set(CUDA_INCLUDE_DIRS CACHE STRING "CUDA include dirs")
+    set(CUDA_LIB_DIRS CACHE STRING "CUDA lib dirs")
+    message("CUDA_INCLUDE_DIRS: ${CUDA_INCLUDE_DIRS}")
+    message("CUDA_LIB_DIRS: ${CUDA_LIB_DIRS}")
+    add_subdirectory(src/cuda)
+
+ENDIF ()
 
 IF (BUILD_TO_TRT)
     set(TRT_INCLUDE_DIRS CACHE STRING "TensorRT include dirs")

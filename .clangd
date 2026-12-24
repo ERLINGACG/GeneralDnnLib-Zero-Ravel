@@ -1,0 +1,15 @@
+CompileFlags:
+  Compiler: clang-cl
+  Add:
+    - "/std:c++latest"
+    - "-fms-compatibility-version=19.43"
+    - "/utf-8"
+    - "/EHsc"
+    - "-DWIN32"
+    - "-D_WINDOWS"
+    - "-DNDEBUG"
+    - "-DUNICODE"
+    - "-D_UNICODE"
+    - "-D_CRT_SECURE_NO_WARNINGS"
+    - "-Dgdlz_ravel_trt_EXPORTS"
+    - "-IE:/ZeroPlan/C++/GeneralDnnLib-Zero-Ravel/include" # 项目头文件根目录，clangd 需要它才能解析 "ravel/..." 形式的 include

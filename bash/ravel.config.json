@@ -1,0 +1,14 @@
+{
+  "prefix": "install",
+  "config": "Release",
+  "delay_load": false,
+  "monolithic": true,
+  "tensorrt": {
+    "include": "E:\\ZeroPlan\\C++\\Clib\\TensorRT-10.12.0.36\\include",
+    "lib": "E:\\ZeroPlan\\C++\\Clib\\TensorRT-10.12.0.36\\lib"
+  },
+  "cuda": {
+    "include": "E:\\VScode\\CUDA\\include",
+    "lib": "E:\\VScode\\CUDA\\lib\\x64"
+  }
+}
