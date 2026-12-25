@@ -42,9 +42,9 @@ namespace ravel::tensorrt {
 
         int64_t getDeviceMemory() const;
 
-        bool load(const char* model_path);
+        bool load(const std::string& model_path);
         bool is_loaded() const noexcept;
-        std::string getLastError() const noexcept;
+        const std::string& getLastError() const noexcept;
         std::unique_ptr<RavelTensorRTCtx> createContext() const;
     };
 }

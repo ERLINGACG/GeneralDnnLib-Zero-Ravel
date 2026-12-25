@@ -36,15 +36,14 @@ namespace ravel::tensorrt {
         bool autoOutputShape           () const;
         bool setOutputShape            (const std::string& name) const;
         bool setOutputShapeForAllocator(const std::string& name) const;
-
-        bool setProfile                 (int32_t idx) const;
+        bool setProfile                (int32_t idx) const;
 
         std::vector<int64_t>     getTensorShape     (const std::string& name) const;
         std::vector<std::string> getTensorShapeNames() const;
         data::RavelDataType      getTensorDataType  (const std::string& name) const;
         data::RavelIO            getTensorIOType    (const std::string& name) const;
         cuda::RavelCudaBuffer*   getTensorBuffer    (const std::string& name) const;
-        std::string&             getLastError       () const noexcept;
+        const std::string&       getLastError       () const noexcept;
         int32_t                  getNbProfiles      () const noexcept;
 
         bool uploadInput             (const std::string& name, const std::vector<std::byte>& data) const;

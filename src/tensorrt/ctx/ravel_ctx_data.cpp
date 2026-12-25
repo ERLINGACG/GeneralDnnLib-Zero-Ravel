@@ -63,7 +63,9 @@ bool RavelTensorRTCtx::downloadOutput(const std::string& name) const
         return false;
     }
     const auto& buf = it->second;
-    buf.download();
+    if (!buf.download()){
+        return false;
+    }
     if (buf.size() == 0 || buf.host() == nullptr) {
         logger->error("output {} has no data", name);
         return false;
@@ -108,7 +110,7 @@ ravel::cuda::RavelCudaBuffer* RavelTensorRTCtx::getTensorBuffer(const std::strin
     return &it->second;
 }
 
-std::string& RavelTensorRTCtx::getLastError() const noexcept{
+const std::string& RavelTensorRTCtx::getLastError() const noexcept{
     return impl->last_error;
 }
 

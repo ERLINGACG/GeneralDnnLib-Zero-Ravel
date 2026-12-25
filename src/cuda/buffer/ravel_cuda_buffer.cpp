@@ -12,15 +12,18 @@ RavelCudaBuffer::RavelCudaBuffer() {
 }
 
 RavelCudaBuffer::~RavelCudaBuffer() {
-    if (impl->gpu_address) {
-        cudaFree(impl->gpu_address);   // 同步/异步不关键，进程级规则保证有效
-        impl->gpu_address  = nullptr;
-        impl->gpu_capacity = 0;
-    }
+    release();
 }
 RavelCudaBuffer::RavelCudaBuffer(RavelCudaBuffer&&) noexcept = default;
-RavelCudaBuffer& RavelCudaBuffer::operator=(RavelCudaBuffer&&) noexcept = default;
 
+RavelCudaBuffer& RavelCudaBuffer::operator=(RavelCudaBuffer&& other) noexcept {
+
+    if (this != &other) {
+        release();                        // 先释放自己的 GPU,堵住泄漏
+        impl = std::move(other.impl);     // 再接管对方
+    }
+    return *this;
+}
 
 void* RavelCudaBuffer::host() const {
     return impl->cpu_host.data();
@@ -91,25 +94,56 @@ void* RavelCudaBuffer::resize(const size_t size) const
     return impl.gpu_address;
 }
 
-// void RavelCudaBuffer::reset(void* address, const size_t size) const
-// {
-//     if (address == nullptr) {
-//         logger -> error("address is nullptr");
-//         return;
-//     }
-//     if (size == 0) {
-//         logger -> error("size is 0");
-//         return;
-//     }
-//     cudaMemset(address, 0, size);
-// }
+void RavelCudaBuffer::release() {
 
-void RavelCudaBuffer::download() const
+    if (impl == nullptr) {
+        return;
+    }
+    if (impl->gpu_address) {
+        cudaFree(impl->gpu_address);   // 同步/异步不关键，进程级规则保证有效
+        impl->gpu_address  = nullptr;
+        impl->gpu_capacity = 0;
+    }
+    impl->cpu_host.clear();
+    impl->stream = nullptr;
+}
+
+bool RavelCudaBuffer::reset(RavelCudaBuffer& buf) const
+{
+    if (buf.impl->gpu_address == nullptr) {
+        logger -> error("address is nullptr");
+        return false;
+    }
+    if (buf.impl->gpu_capacity == 0) {
+        logger -> error("size is 0");
+        return false;
+    }
+
+    if (this == &buf) return true;                       // self-reset 防护
+
+    if (this->impl->gpu_address != nullptr) {            // 释放自己的旧块
+        const auto err = cudaFree(this->impl->gpu_address);
+        if (err != cudaSuccess) {
+            logger->error("cudaFree failed {}", static_cast<int>(err));
+            return false;                                // 保留旧块,不接管
+        }
+    }
+    // 转移所有权:this 接管,源被掏空
+    this->impl->gpu_address  = buf.impl->gpu_address;
+    this->impl->gpu_capacity = buf.impl->gpu_capacity;
+    buf.impl->gpu_address    = nullptr;
+    buf.impl->gpu_capacity   = 0;
+    buf.impl->cpu_host.clear();
+    return true;
+}
+
+
+bool RavelCudaBuffer::download() const
 {
     auto& impl = *this->impl;
     if (impl.gpu_address == nullptr) {
         logger -> error("gpu_address is nullptr");
-        return;
+        return false;
     }
     impl.cpu_host.resize(impl.gpu_capacity);
     cudaError_t err = cudaMemcpyAsync(impl.cpu_host.data(), impl.gpu_address,
@@ -119,7 +153,7 @@ void RavelCudaBuffer::download() const
 
         logger -> error("cudaMemcpyAsync D2H failed {}",static_cast<int>(err));
         impl.cpu_host.clear();
-        return;
+        return false;
     }
 
     // 3. 同步
@@ -128,9 +162,15 @@ void RavelCudaBuffer::download() const
 
         logger -> error("cudaStreamSynchronize failed {}",static_cast<int>(err));
         impl.cpu_host.clear();
-        return;
+        return false;
     }
+    return true;
 }
+
+const void* RavelCudaBuffer::gpu_address() const {
+    return impl->gpu_address;
+}
+
 
 void RAVEL_API ravel::cuda::getGpuMinfo()
 {

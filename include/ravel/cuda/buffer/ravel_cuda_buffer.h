@@ -39,8 +39,12 @@ namespace ravel::cuda {
 
         void* upload  (const std::vector<std::byte>& cpu_host) const;
         void* resize  (size_t size) const;
-        // void  reset   (void* address, size_t size) const;
-        void  download() const;
+        void  release ();
+        bool  reset   (RavelCudaBuffer& buf) const;
+        bool  download() const;
+
+        const void* gpu_address() const;
+
     };
 
     void RAVEL_API getGpuMinfo();

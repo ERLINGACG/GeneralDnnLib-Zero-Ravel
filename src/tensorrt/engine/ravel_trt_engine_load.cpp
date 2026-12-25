@@ -6,7 +6,7 @@
 using ravel::tensorrt::RavelTensorRTEngineImpl;
 using ravel::tensorrt::RavelTensorRTEngine;
 
-bool RavelTensorRTEngine::load(const char* model_path) {
+bool RavelTensorRTEngine::load(const std::string& model_path) {
 
     const auto ret = impl->load(model_path);
     if (ret){
@@ -31,7 +31,7 @@ bool RavelTensorRTEngine::is_loaded() const noexcept{
     return impl->is_loaded();
 }
 
-std::string RavelTensorRTEngine::getLastError() const noexcept{
+const std::string& RavelTensorRTEngine::getLastError() const noexcept{
     return impl->last_error;
 }
 
